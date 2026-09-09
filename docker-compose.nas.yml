@@ -1,0 +1,14 @@
+# Deployment compose for QNAP Container Station.
+#
+# Unlike docker-compose.yml this builds nothing — Container Station cannot run
+# a Docker build, so it pulls a prebuilt image published by
+# .github/workflows/publish.yml instead.
+#
+# Port 8180 rather than 8080: QNAP's own QTS admin interface listens on 8080.
+services:
+  renfrewshire-bin-days:
+    image: ghcr.io/vsmaliekal/renfrewshire-bin-days:latest
+    container_name: renfrewshire-bin-days
+    ports:
+      - "8180:80"
+    restart: unless-stopped

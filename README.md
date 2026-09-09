@@ -63,6 +63,39 @@ docker compose up -d --build     # http://<nas>:8080
 One container: a Node stage builds the app, and the image that ships is nginx
 plus static files. Nothing to back up — the only state lives in your browser.
 
+## Deploying to a QNAP NAS (Container Station)
+
+Container Station cannot run a Docker build, so the image is built by GitHub
+Actions and published to the GitHub Container Registry on every push to `main`.
+The NAS only ever pulls.
+
+**One-time setup.** After the first successful workflow run, the package is
+created as *private*. Either make it public — GitHub → your profile →
+Packages → `renfrewshire-bin-days` → Package settings → Change visibility —
+or add a registry login on the NAS with a personal access token that has
+`read:packages`. Public is simpler, and the repo is public anyway.
+
+**Deploy.** In Container Station, choose *Applications* → *Create*, paste the
+contents of [`docker-compose.nas.yml`](docker-compose.nas.yml), and create it.
+The app is then on `http://<nas>:8180`.
+
+Port 8180 is deliberate: QNAP's own QTS admin interface occupies 8080, so the
+port used for local development would collide.
+
+**Updating.** Push to `main`, wait for the workflow, then hit *Recreate* in
+Container Station to pull the new image.
+
+If you would rather not use a registry at all, build for the NAS architecture
+and import the tarball through Container Station's *Images* → *Import*:
+
+```bash
+docker buildx build --platform linux/amd64 -t renfrewshire-bin-days:latest --load .
+docker save renfrewshire-bin-days:latest | gzip > renfrewshire-bin-days.tar.gz
+```
+
+Use `linux/arm64` instead if your model is ARM-based; Container Station shows
+the architecture under *System* information.
+
 ## Deploying publicly
 
 Netlify and Vercel both work from a clean checkout with the config already in

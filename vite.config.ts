@@ -16,6 +16,10 @@ export default defineConfig({
         changeOrigin: true,
         secure: true,
         rewrite: (path) => path.replace(/^\/council/, ''),
+        // An unrecognised postcode redirects to the council's search page.
+        // Resolve that here so the browser is never handed a cross-origin
+        // Location it would be blocked from following.
+        followRedirects: true,
         configure: (proxy) => {
           // Drupal sends `Link: <…>; rel="preload"` for its own fonts. Forwarded
           // as-is, the browser resolves that relative path against our origin

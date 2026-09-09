@@ -69,11 +69,10 @@ Container Station cannot run a Docker build, so the image is built by GitHub
 Actions and published to the GitHub Container Registry on every push to `main`.
 The NAS only ever pulls.
 
-**One-time setup.** After the first successful workflow run, the package is
-created as *private*. Either make it public — GitHub → your profile →
-Packages → `renfrewshire-bin-days` → Package settings → Change visibility —
-or add a registry login on the NAS with a personal access token that has
-`read:packages`. Public is simpler, and the repo is public anyway.
+**Registry access.** The package inherits the repository's visibility, so it
+is public and the NAS can pull it without credentials. If you ever make the
+repo private, add a registry login on the NAS using a personal access token
+with `read:packages`.
 
 **Deploy.** In Container Station, choose *Applications* → *Create*, paste the
 contents of [`docker-compose.nas.yml`](docker-compose.nas.yml), and create it.

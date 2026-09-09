@@ -18,8 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # QNAP NAS models are a mix of Intel/AMD and ARM, so publish both and let
-      # the NAS pull whichever matches. Costs about a minute of emulated build.
+      # Publish both arm and x86 builds
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 

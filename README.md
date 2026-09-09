@@ -24,7 +24,7 @@ council. Four files do that same job in four environments:
 | Environment | File | Mechanism |
 |---|---|---|
 | Dev | `vite.config.ts` | Vite `server.proxy` |
-| NAS / Docker | `docker/nginx.conf` | `proxy_pass` |
+| Docker | `docker/nginx.conf` | `proxy_pass` |
 | Netlify | `netlify.toml` | `200` redirect |
 | Vercel | `vercel.json` | `rewrites` |
 
@@ -54,50 +54,14 @@ than 30 days old or is down to its last few collections. A failed refresh never
 discards good saved data — the schedule stays up and the app says it is showing
 saved dates.
 
-## Deploying to a NAS
+## Deploying via docker
 
 ```bash
-docker compose up -d --build     # http://<nas>:8080
+docker compose up -d --build     # http://localhost:8080
 ```
 
 One container: a Node stage builds the app, and the image that ships is nginx
 plus static files. Nothing to back up — the only state lives in your browser.
-
-## Deploying to a QNAP NAS (Container Station)
-
-Container Station cannot run a Docker build, so the image is built by GitHub
-Actions and published to the GitHub Container Registry on every push to `main`.
-The NAS only ever pulls.
-
-**Registry access.** The package inherits the repository's visibility, so it
-is public and the NAS can pull it without credentials. If you ever make the
-repo private, add a registry login on the NAS using a personal access token
-with `read:packages`.
-
-**Deploy.** In Container Station, choose *Applications* → *Create*, paste the
-contents of [`docker-compose.nas.yml`](docker-compose.nas.yml), and create it.
-The app is then on `http://<nas>:8180`.
-
-That file keeps a `version: '3'` key which modern Docker Compose considers
-obsolete and warns about. Container Station requires it and rejects the file
-without one, so leave it in place.
-
-Port 8180 is deliberate: QNAP's own QTS admin interface occupies 8080, so the
-port used for local development would collide.
-
-**Updating.** Push to `main`, wait for the workflow, then hit *Recreate* in
-Container Station to pull the new image.
-
-If you would rather not use a registry at all, build for the NAS architecture
-and import the tarball through Container Station's *Images* → *Import*:
-
-```bash
-docker buildx build --platform linux/amd64 -t renfrewshire-bin-days:latest --load .
-docker save renfrewshire-bin-days:latest | gzip > renfrewshire-bin-days.tar.gz
-```
-
-Use `linux/arm64` instead if your model is ARM-based; Container Station shows
-the architecture under *System* information.
 
 ## Deploying publicly
 

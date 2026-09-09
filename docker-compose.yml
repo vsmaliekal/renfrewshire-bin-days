@@ -1,7 +1,12 @@
+version: '3'
+
 services:
   renfrewshire-bin-days:
+    # Build locally with `docker compose up -d --build`. Without --build, and
+    # with no local image, Compose pulls the published one instead, so the same
+    # file serves both working from source and just running the thing.
     build: .
-    image: renfrewshire-bin-days:latest
+    image: ghcr.io/vsmaliekal/renfrewshire-bin-days:latest
     container_name: renfrewshire-bin-days
     ports:
       - "8080:80"

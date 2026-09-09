@@ -1,0 +1,8 @@
+services:
+  bin-day:
+    build: .
+    image: bin-day:latest
+    container_name: bin-day
+    ports:
+      - "8080:80"
+    restart: unless-stopped

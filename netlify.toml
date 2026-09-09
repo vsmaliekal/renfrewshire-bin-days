@@ -1,0 +1,16 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Same job as docker/nginx.conf and the Vite dev proxy: put the council on our
+# own origin so the browser never makes a cross-origin request.
+[[redirects]]
+  from = "/council/*"
+  to = "https://www.renfrewshire.gov.uk/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

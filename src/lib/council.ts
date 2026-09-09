@@ -41,10 +41,21 @@ export function looksLikePostcode(input: string): boolean {
   return /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i.test(input.trim());
 }
 
-async function getText(url: string): Promise<string> {
+/** Thrown internally when the council redirects rather than answering. */
+class RedirectedError extends Error {
+  constructor() {
+    super('The council redirected the request.');
+    this.name = 'RedirectedError';
+  }
+}
+
+async function getText(url: string, redirect: RequestRedirect = 'follow'): Promise<string> {
   let res: Response;
   try {
-    res = await fetch(url, { headers: { Accept: 'text/html,text/calendar,*/*' } });
+    res = await fetch(url, {
+      headers: { Accept: 'text/html,text/calendar,*/*' },
+      redirect,
+    });
   } catch (err) {
     // Network-level failure: offline, DNS, or a redirect the browser refused to
     // follow across origins. The user sees one message either way, but the
@@ -52,6 +63,10 @@ async function getText(url: string): Promise<string> {
     console.warn('[council] request failed before a response arrived', url, err);
     throw new CouncilUnavailableError();
   }
+  // With redirect: 'manual' a 3xx arrives as an opaque response that cannot be
+  // read. That is the point — we only need to know that a redirect happened.
+  if (res.type === 'opaqueredirect') throw new RedirectedError();
+
   if (!res.ok) {
     // Reached something, but not the council: usually the proxy is misconfigured
     // or the host is gating the request (a 401 login page, say).
@@ -79,7 +94,24 @@ function parseHtml(html: string): Document {
  */
 export async function findAddresses(postcode: string): Promise<Address[]> {
   const pc = normalisePostcode(postcode);
-  const html = await getText(`${BASE}${SECTION}/find?postcode=${encodeURIComponent(pc)}`);
+
+  // An unrecognised postcode makes the council redirect back to its own search
+  // page. Proxies disagree about that Location header — nginx can be told to
+  // keep it relative, but Netlify and Vercel pass the council's absolute URL
+  // through, and the browser then refuses to follow it cross-origin. Declining
+  // to follow it at all makes every host behave the same: a redirect here only
+  // ever means the postcode matched nothing.
+  let html: string;
+  try {
+    html = await getText(
+      `${BASE}${SECTION}/find?postcode=${encodeURIComponent(pc)}`,
+      'manual',
+    );
+  } catch (err) {
+    if (err instanceof RedirectedError) throw new NoAddressesError(pc);
+    throw err;
+  }
+
   const doc = parseHtml(html);
 
   const addresses: Address[] = [];

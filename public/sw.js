@@ -1,12 +1,12 @@
 /*
- * Caches the app shell so Bin Day opens instantly and works with no network.
+ * Caches the app shell so Renfrewshire Bin Days opens instantly and works with no network.
  * The collection dates live in localStorage, so an offline open is fully
  * useful, not a placeholder.
  *
  * Council requests are deliberately never cached: a refresh must either reach
  * the council or fail honestly, so the UI can say which happened.
  */
-const CACHE = 'bin-day-v1';
+const CACHE = 'renfrewshire-bin-days-v1';
 const SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icon.svg', '/icon-192.png'];
 
 self.addEventListener('install', (event) => {

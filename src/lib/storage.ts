@@ -1,7 +1,7 @@
 import type { SavedHome } from '../types';
 import { toIso, today } from './dates';
 
-const KEY = 'bin-day.home.v1';
+const KEY = 'renfrewshire-bin-days.home.v1';
 
 /** Re-check the council if the saved calendar is older than this. */
 const MAX_AGE_DAYS = 30;

@@ -1,8 +1,8 @@
 services:
-  bin-day:
+  renfrewshire-bin-days:
     build: .
-    image: bin-day:latest
-    container_name: bin-day
+    image: renfrewshire-bin-days:latest
+    container_name: renfrewshire-bin-days
     ports:
       - "8080:80"
     restart: unless-stopped

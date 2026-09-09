@@ -123,7 +123,7 @@ export function App() {
   return (
     <div className="app">
       <header className="appbar">
-        <h1>Bin Day</h1>
+        <h1>Renfrewshire Bin Days</h1>
         {postcodeLabel && <span className="appbar__pc">{postcodeLabel}</span>}
       </header>
 

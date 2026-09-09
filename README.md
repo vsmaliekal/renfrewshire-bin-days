@@ -1,4 +1,4 @@
-# Bin Day
+# Renfrewshire Bin Days
 
 Bin collection days for a Renfrewshire address, on one screen. Enter your
 postcode once; every visit after that opens straight on your schedule.

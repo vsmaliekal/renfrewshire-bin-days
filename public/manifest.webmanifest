@@ -1,6 +1,6 @@
 {
-  "name": "Bin Day",
-  "short_name": "Bin Day",
+  "name": "Renfrewshire Bin Days",
+  "short_name": "Bin Days",
   "description": "Your next bin collection for any Renfrewshire address.",
   "start_url": "/",
   "scope": "/",

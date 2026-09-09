@@ -45,10 +45,22 @@ async function getText(url: string): Promise<string> {
   let res: Response;
   try {
     res = await fetch(url, { headers: { Accept: 'text/html,text/calendar,*/*' } });
-  } catch {
+  } catch (err) {
+    // Network-level failure: offline, DNS, or a redirect the browser refused to
+    // follow across origins. The user sees one message either way, but the
+    // console needs to distinguish this from a proxy that answered badly.
+    console.warn('[council] request failed before a response arrived', url, err);
     throw new CouncilUnavailableError();
   }
-  if (!res.ok) throw new CouncilUnavailableError();
+  if (!res.ok) {
+    // Reached something, but not the council: usually the proxy is misconfigured
+    // or the host is gating the request (a 401 login page, say).
+    console.warn(
+      `[council] proxy answered ${res.status} ${res.statusText} for ${url}` +
+        (res.redirected ? ` (redirected to ${res.url})` : ''),
+    );
+    throw new CouncilUnavailableError();
+  }
   return res.text();
 }
 

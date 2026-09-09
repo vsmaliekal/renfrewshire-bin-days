@@ -2,6 +2,11 @@
   command = "npm run build"
   publish = "dist"
 
+# Pin the toolchain rather than inheriting whatever Netlify defaults to, so the
+# build that ships matches the one tested locally.
+[build.environment]
+  NODE_VERSION = "22"
+
 # Same job as docker/nginx.conf and the Vite dev proxy: put the council on our
 # own origin so the browser never makes a cross-origin request.
 [[redirects]]

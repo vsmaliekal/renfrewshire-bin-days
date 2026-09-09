@@ -78,6 +78,10 @@ with `read:packages`.
 contents of [`docker-compose.nas.yml`](docker-compose.nas.yml), and create it.
 The app is then on `http://<nas>:8180`.
 
+That file keeps a `version: '3'` key which modern Docker Compose considers
+obsolete and warns about. Container Station requires it and rejects the file
+without one, so leave it in place.
+
 Port 8180 is deliberate: QNAP's own QTS admin interface occupies 8080, so the
 port used for local development would collide.
 

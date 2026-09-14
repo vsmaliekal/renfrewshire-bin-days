@@ -57,9 +57,10 @@ export function PostcodeScreen({ initial = '', busy, error, onSubmit }: Props) {
         {busy ? 'Searching…' : 'Find my address'}
       </button>
 
+      <p className="hint">Your address is saved on this device only.</p>
+
       <div className="foot">
         <span>Renfrewshire only</span>
-        <span>Nothing leaves your device</span>
       </div>
     </form>
   );

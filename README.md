@@ -71,13 +71,6 @@ Cloudflare Pages needs the proxy written as a small Pages Function instead of a
 config line. **GitHub Pages cannot host this** — it is static-only and cannot
 proxy, so the council calls would fail.
 
-## Mobile
-
-The app ships a manifest and a service worker, so it installs to the home
-screen on iOS and Android and opens offline. For real App Store and Play Store
-builds, [Capacitor](https://capacitorjs.com) wraps this same bundle — no second
-codebase. Native shells are not subject to CORS, so a Capacitor build can call
-the council directly and drop the proxy entirely.
 
 ## Layout
 

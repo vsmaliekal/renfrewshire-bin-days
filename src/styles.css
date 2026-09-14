@@ -98,9 +98,18 @@ body {
   font-family: var(--mono); font-size: 10.5px; color: var(--faint); letter-spacing: .06em;
 }
 
+/* Sits below every screen, so it takes over the bottom safe-area inset. */
+.credit {
+  margin-top: -8px;
+  padding: 0 20px max(16px, env(safe-area-inset-bottom));
+  font-family: var(--body); font-size: 10px; line-height: 1.5;
+  color: var(--faint); text-align: center;
+}
+.credit p { margin: 0; }
+.credit__name { color: var(--muted); font-weight: 600; }
+
 .screen {
   padding: 20px;
-  padding-bottom: max(20px, env(safe-area-inset-bottom));
   display: flex; flex-direction: column; gap: 18px; flex: 1;
 }
 
@@ -246,17 +255,23 @@ body {
 .notice--alert { border-color: color-mix(in srgb, var(--accent) 35%, transparent); }
 
 /* ---------- footer + refresh ---------- */
+/* Reassurance directly under a primary button, so it reads with the action. */
+.hint {
+  margin: -8px 0 0; text-align: center;
+  font-size: 13px; color: var(--muted);
+}
+
 .foot {
   margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line);
-  font-family: var(--mono); font-size: 10.5px; color: var(--faint);
+  font-family: var(--mono); font-size: 12.5px; color: var(--muted);
   display: flex; justify-content: space-between; align-items: center;
   gap: 8px; letter-spacing: .03em;
 }
 .refresh {
   display: inline-flex; align-items: center; gap: 5px;
   background: none; border: none; padding: 2px 0; cursor: pointer;
-  font-family: var(--mono); font-size: 10.5px; font-weight: 600;
-  letter-spacing: .03em; color: var(--faint);
+  font-family: var(--mono); font-size: 12.5px; font-weight: 600;
+  letter-spacing: .03em; color: var(--muted);
 }
 .refresh:hover:not(:disabled) { color: var(--ink); }
 .refresh:disabled { cursor: default; color: var(--accent); }

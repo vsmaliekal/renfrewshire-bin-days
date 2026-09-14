@@ -18,7 +18,7 @@ interface Props {
 
 function RefreshIcon() {
   return (
-    <svg width="11" height="11" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg width="13" height="13" viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
         d="M14 8a6 6 0 1 1-1.8-4.3M14 1.5V6H9.5"
         stroke="currentColor"

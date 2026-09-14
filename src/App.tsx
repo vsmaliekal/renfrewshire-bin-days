@@ -177,7 +177,15 @@ export function App() {
 
       <footer className="credit">
         <p>
-          Developed by <span className="credit__name">Varghese Maliekal</span>
+          Developed by{' '}
+          <a
+            className="credit__name"
+            href="https://github.com/vsmaliekal/renfrewshire-bin-days"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Varghese Maliekal
+          </a>
         </p>
         <p>Not affiliated with Renfrewshire Council</p>
       </footer>

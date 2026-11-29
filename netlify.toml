@@ -21,6 +21,6 @@
   status = 200
 
 [functions."send-bin-reminders"]
-  # Check on the hour; the function sends only at 20:00 Europe/London.
+  # Check on the hour; the function sends only at 20:00 and 09:00 Europe/London.
   # This follows UK daylight saving time without changing the cron expression.
   schedule = "0 * * * *"

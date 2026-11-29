@@ -122,7 +122,7 @@ export function NotificationSettings({ collections }: Props) {
       <div className="reminders__heading">
         <div className="reminders__copy">
           <h2 id="reminders-heading">Bin reminders</h2>
-          <p>Get a notification at 8pm the day before collection.</p>
+          <p>Get reminders at 8pm the day before and 9am on collection day.</p>
         </div>
         <button
           className={`reminders__toggle${enabled ? ' is-on' : ''}`}

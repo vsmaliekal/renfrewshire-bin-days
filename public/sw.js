@@ -72,7 +72,7 @@ self.addEventListener('push', (event) => {
       body: data.body || 'Put your bin out by 7am.',
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      tag: `bin-collection-${data.date || 'reminder'}`,
+      tag: `bin-collection-${data.date || 'reminder'}-${data.kind || 'notice'}`,
       data: { url: data.url || '/' },
     }),
   );

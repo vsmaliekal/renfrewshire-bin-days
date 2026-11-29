@@ -74,15 +74,18 @@ proxy, so the council calls would fail.
 
 ## Bin reminders
 
-The schedule screen can send a push notification at **8pm UK time on the day
-before a collection**. It works with supported iPhone Home Screen web apps
+The schedule screen can send push notifications at **8pm UK time on the day
+before a collection** and at **9am UK time on collection day**. The previous-day
+reminder names the bin and says to put it out by 7 am; the collection-day
+reminder names the bin and says to remember to put the bins out today. It works
+with supported iPhone Home Screen web apps
 (iOS/iPadOS 16.4 or later) and current Android browsers that support web push.
 On iPhone, open the site in Safari, add it to the Home Screen, launch that
 installed app, then enable reminders from the schedule screen.
 
 Reminders use Netlify Functions, a Netlify Scheduled Function, and Netlify
 Blobs. The scheduled function checks hourly in UTC and sends only when the UK
-local time is 8pm, so the reminder follows British Summer Time. The server
+local time is 8pm or 9am, so both reminders follow British Summer Time. The server
 stores the push subscription and collection dates needed to send reminders in
 Netlify Blobs' European region; it does not receive the saved address or UPRN.
 Turning reminders off removes that subscription record.

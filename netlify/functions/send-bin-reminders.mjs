@@ -30,7 +30,7 @@ function dateAfter(isoDate, days) {
   return new Date(Date.UTC(year, month - 1, day + days)).toISOString().slice(0, 10);
 }
 
-function reminderFor(collections, targetDate) {
+function reminderFor(collections, targetDate, isCollectionDay) {
   const bins = [...new Set(collections
     .filter((collection) => collection.date === targetDate)
     .map((collection) => BIN_NAMES[collection.bin])
@@ -41,16 +41,20 @@ function reminderFor(collections, targetDate) {
     ? binColours[0]
     : `${binColours.slice(0, -1).join(', ')} and ${binColours.at(-1)}`;
   return {
-    title: `${list} Bin collection${bins.length === 1 ? '' : 's'} tomorrow`,
-    body: 'Put the bins out by 7 am.',
+    title: `${list} Bin collection${bins.length === 1 ? '' : 's'} ${isCollectionDay ? 'today' : 'tomorrow'}`,
+    body: isCollectionDay ? 'Remember to put the bins out today.' : 'Put the bins out by 7 am.',
     date: targetDate,
+    kind: isCollectionDay ? 'collection-day' : 'previous-day',
     url: '/',
   };
 }
 
 export default async () => {
   const now = dateParts(new Date());
-  if (now.hour !== '20') return new Response('Outside the UK reminder hour', { status: 200 });
+  const isCollectionDay = now.hour === '09';
+  if (!isCollectionDay && now.hour !== '20') {
+    return new Response('Outside the UK reminder hours', { status: 200 });
+  }
 
   const publicKey = process.env.VAPID_PUBLIC_KEY;
   const privateKey = process.env.VAPID_PRIVATE_KEY;
@@ -62,7 +66,8 @@ export default async () => {
   webpush.setVapidDetails(subject, publicKey, privateKey);
 
   const todayInUk = `${now.year}-${now.month}-${now.day}`;
-  const targetDate = dateAfter(todayInUk, 1);
+  const targetDate = isCollectionDay ? todayInUk : dateAfter(todayInUk, 1);
+  const sentField = isCollectionDay ? 'lastSentCollectionDayFor' : 'lastSentPreviousDayFor';
   const store = getStore(STORE_NAME, { region: 'eu-central-1' });
   const { blobs } = await store.list({ prefix: PREFIX });
   let sent = 0;
@@ -75,15 +80,19 @@ export default async () => {
     await Promise.all(batch.map(async (blob) => {
       try {
         const record = await store.get(blob.key, { type: 'json' });
-        if (!record?.subscription || !Array.isArray(record.collections) || record.lastSentFor === targetDate) return;
-        const notification = reminderFor(record.collections, targetDate);
+        const alreadySent = record?.[sentField] === targetDate
+          || (!isCollectionDay && record?.lastSentFor === targetDate);
+        if (!record?.subscription || !Array.isArray(record.collections) || alreadySent) return;
+        const notification = reminderFor(record.collections, targetDate, isCollectionDay);
         if (!notification) return;
 
         await webpush.sendNotification(record.subscription, JSON.stringify(notification), {
           TTL: 12 * 60 * 60,
           urgency: 'normal',
         });
-        await store.set(blob.key, JSON.stringify({ ...record, lastSentFor: targetDate }));
+        const sentRecord = { ...record, [sentField]: targetDate };
+        if (!isCollectionDay) sentRecord.lastSentFor = targetDate;
+        await store.set(blob.key, JSON.stringify(sentRecord));
         sent += 1;
       } catch (error) {
         const statusCode = error?.statusCode;
@@ -97,6 +106,6 @@ export default async () => {
     }));
   }
 
-  console.log(`[bin-reminders] ${targetDate}: sent ${sent}, removed ${removed} expired subscriptions`);
+  console.log(`[bin-reminders] ${targetDate} (${isCollectionDay ? 'collection day' : 'previous day'}): sent ${sent}, removed ${removed} expired subscriptions`);
   return new Response('Reminder run complete', { status: 200 });
 };

@@ -13,11 +13,14 @@ export function pushIsConfigured(): boolean {
   return Boolean(import.meta.env.VITE_VAPID_PUBLIC_KEY);
 }
 
-function applicationServerKey(value: string): Uint8Array {
+function applicationServerKey(value: string): ArrayBuffer {
   const padding = '='.repeat((4 - value.length % 4) % 4);
   const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/');
   const raw = atob(base64);
-  return Uint8Array.from(raw, (character) => character.charCodeAt(0));
+  const buffer = new ArrayBuffer(raw.length);
+  const bytes = new Uint8Array(buffer);
+  for (let i = 0; i < raw.length; i += 1) bytes[i] = raw.charCodeAt(i);
+  return buffer;
 }
 
 async function saveSubscription(subscription: PushSubscription, collections: Collection[]) {

@@ -3,6 +3,7 @@ import { BINS } from '../lib/bins';
 import { futureCollections } from '../lib/storage';
 import { dayParts, daysUntil, longDate, relativeDay, shortDateTime, toIso, today } from '../lib/dates';
 import { BinGlyph } from './BinGlyph';
+import { NotificationSettings } from './NotificationSettings';
 
 /** Collections listed under the headline one. */
 const UPCOMING_COUNT = 6;
@@ -124,16 +125,19 @@ export function ScheduleScreen({ home, refresh, onRefresh, onEdit }: Props) {
       )}
 
       <div className="foot">
-        <span>Bins out by 7am</span>
-        <button
-          className={`refresh${refresh === 'busy' ? ' is-busy' : ''}`}
-          type="button"
-          onClick={onRefresh}
-          disabled={refresh === 'busy'}
-        >
-          <RefreshIcon />
-          <span>{refreshLabel(refresh, home.fetchedAt)}</span>
-        </button>
+        <NotificationSettings collections={home.collections} />
+        <div className="foot__row">
+          <span>Bins out by 7am</span>
+          <button
+            className={`refresh${refresh === 'busy' ? ' is-busy' : ''}`}
+            type="button"
+            onClick={onRefresh}
+            disabled={refresh === 'busy'}
+          >
+            <RefreshIcon />
+            <span>{refreshLabel(refresh, home.fetchedAt)}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

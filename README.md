@@ -4,7 +4,8 @@ Bin collection days for a Renfrewshire address, on one screen. Enter your
 postcode once; every visit after that opens straight on your schedule.
 
 - No account, no sign-in, no database.
-- Your address is the only thing stored, and it stays in your browser.
+- Your address stays in your browser. If you opt into reminders, the push
+  subscription and collection dates are stored by the Netlify backend.
 - The calendar covers 14 months, so the app works offline once set up.
 
 ## Quick start
@@ -70,6 +71,41 @@ this repo; point them at the repo and accept `npm run build` / `dist`.
 Cloudflare Pages needs the proxy written as a small Pages Function instead of a
 config line. **GitHub Pages cannot host this** — it is static-only and cannot
 proxy, so the council calls would fail.
+
+## Bin reminders
+
+The schedule screen can send a push notification at **8pm UK time on the day
+before a collection**. It works with supported iPhone Home Screen web apps
+(iOS/iPadOS 16.4 or later) and current Android browsers that support web push.
+On iPhone, open the site in Safari, add it to the Home Screen, launch that
+installed app, then enable reminders from the schedule screen.
+
+Reminders use Netlify Functions, a Netlify Scheduled Function, and Netlify
+Blobs. The scheduled function checks hourly in UTC and sends only when the UK
+local time is 8pm, so the reminder follows British Summer Time. The server
+stores the push subscription and collection dates needed to send reminders in
+Netlify Blobs' European region; it does not receive the saved address or UPRN.
+Turning reminders off removes that subscription record.
+
+To enable push on the Netlify deployment:
+
+1. Generate one VAPID key pair with `npx web-push generate-vapid-keys --json`.
+   Keep the private key secret and reuse this pair for future deploys.
+2. In the Netlify site's production environment variables, set
+   `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT`. Set the subject
+   to a valid contact URI, such as your real `mailto:` address or your site's
+   HTTPS URL.
+3. Also set `VITE_VAPID_PUBLIC_KEY` to the same public key. This value is
+   included in the client bundle and is not secret.
+4. Trigger a production deploy so the client bundle receives the public key.
+
+Push is implemented for Netlify. The Docker and Vercel configurations currently
+do not include the reminder API or scheduled sender. Netlify's Free plan
+includes scheduled functions, functions, and Blobs, but the current credit
+based Free plan has a shared monthly usage cap. It will not charge beyond that
+cap; Netlify may pause the site's projects until the next billing cycle if the
+account reaches it. The reminder workload itself is small, but site-wide usage
+also counts.
 
 
 ## Layout

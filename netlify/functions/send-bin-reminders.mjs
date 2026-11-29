@@ -36,12 +36,13 @@ function reminderFor(collections, targetDate) {
     .map((collection) => BIN_NAMES[collection.bin])
     .filter(Boolean))];
   if (!bins.length) return null;
-  const list = bins.length === 1
-    ? bins[0]
-    : `${bins.slice(0, -1).join(', ')} and ${bins.at(-1)}`;
+  const binColours = bins.map((bin) => bin.replace(/ bin$/, ''));
+  const list = binColours.length === 1
+    ? binColours[0]
+    : `${binColours.slice(0, -1).join(', ')} and ${binColours.at(-1)}`;
   return {
-    title: 'Bin collection tomorrow',
-    body: `${list} collection${bins.length === 1 ? '' : 's'} tomorrow. Put them out by 7am.`,
+    title: `${list} Bin collection${bins.length === 1 ? '' : 's'} tomorrow`,
+    body: 'Put the bins out by 7 am.',
     date: targetDate,
     url: '/',
   };

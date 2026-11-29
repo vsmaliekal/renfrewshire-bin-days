@@ -20,6 +20,12 @@ export function NotificationSettings({ collections }: Props) {
   const [message, setMessage] = useState('');
   const lastSync = useRef('');
   const scheduleKey = JSON.stringify(collections);
+  const enabled = subscription !== null;
+  const toggleDisabled = state === 'checking'
+    || state === 'busy'
+    || state === 'denied'
+    || state === 'unsupported'
+    || state === 'unconfigured';
 
   useEffect(() => {
     let cancelled = false;
@@ -113,29 +119,28 @@ export function NotificationSettings({ collections }: Props) {
 
   return (
     <section className="reminders" aria-labelledby="reminders-heading">
-      <div className="reminders__copy">
-        <h2 id="reminders-heading">Bin reminders</h2>
-        <p>Get a notification at 8pm the day before collection.</p>
+      <div className="reminders__heading">
+        <div className="reminders__copy">
+          <h2 id="reminders-heading">Bin reminders</h2>
+          <p>Get a notification at 8pm the day before collection.</p>
+        </div>
+        <button
+          className={`reminders__toggle${enabled ? ' is-on' : ''}`}
+          type="button"
+          role="switch"
+          aria-checked={enabled}
+          aria-label={enabled ? 'Turn off bin reminders' : 'Turn on bin reminders'}
+          disabled={toggleDisabled}
+          onClick={() => { if (enabled) void disable(); else void enable(); }}
+        >
+          <span className="reminders__toggle-thumb" />
+        </button>
       </div>
 
-      {state === 'checking' && <span className="reminders__status">Checking…</span>}
-      {state === 'off' && <button className="reminders__button" type="button" onClick={() => void enable()}>Enable reminders</button>}
-      {state === 'on' && (
-        <div className="reminders__enabled">
-          <span>Reminders are on</span>
-          <button className="linkbtn" type="button" onClick={() => void disable()}>Turn off</button>
-        </div>
-      )}
-      {state === 'busy' && <span className="reminders__status">Updating…</span>}
       {state === 'denied' && <p className="reminders__note">Notifications are blocked in device or browser settings.</p>}
       {state === 'unsupported' && <p className="reminders__note">Push reminders need a supported browser. On iPhone, open the app from its Home Screen icon.</p>}
       {state === 'unconfigured' && <p className="reminders__note">Push reminders are not configured for this deployment.</p>}
-      {state === 'error' && (
-        <div className="reminders__error" role="status">
-          <p className="reminders__note">{message}</p>
-          <button className="reminders__button" type="button" onClick={() => void enable()}>Try again</button>
-        </div>
-      )}
+      {state === 'error' && <p className="reminders__note" role="status">{message}</p>}
       {state === 'denied' && message && <p className="reminders__note" role="status">{message}</p>}
       {state === 'off' && message && <p className="reminders__note" role="status">{message}</p>}
       {state === 'off' && <p className="reminders__privacy">Your push subscription and collection dates are stored in Europe to send reminders. Your address is not sent.</p>}
